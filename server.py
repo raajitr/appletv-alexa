@@ -137,22 +137,33 @@ async def connect_atv():
         raise RuntimeError("atv_config.json not found")
 
     loop = asyncio.get_running_loop()
-    hosts = [cfg["address"]]
-    atvs = await pyatv.scan(loop, hosts=hosts, timeout=5)
-    if not atvs:
-        # Fallback to full mDNS scan if DHCP changed IP
-        atvs = await pyatv.scan(loop, identifier=cfg.get("identifier"), timeout=6)
-    if not atvs:
-        raise RuntimeError(f"Apple TV '{cfg.get('name')}' not found on network")
+    last_exc: Optional[Exception] = None
+    for attempt in range(2):
+        try:
+            hosts = [cfg["address"]] if attempt == 0 else None
+            if hosts:
+                atvs = await pyatv.scan(loop, hosts=hosts, timeout=5)
+            else:
+                atvs = []
+            if not atvs:
+                atvs = await pyatv.scan(loop, identifier=cfg.get("identifier"), timeout=6)
+            if not atvs:
+                raise RuntimeError(f"Apple TV '{cfg.get('name')}' not found on network")
 
-    conf = atvs[0]
-    creds = cfg.get("credentials", {})
-    if creds.get("companion"):
-        conf.set_credentials(Protocol.Companion, creds["companion"])
-    if creds.get("airplay"):
-        conf.set_credentials(Protocol.AirPlay, creds["airplay"])
+            conf = atvs[0]
+            creds = cfg.get("credentials", {})
+            if creds.get("companion"):
+                conf.set_credentials(Protocol.Companion, creds["companion"])
+            if creds.get("airplay"):
+                conf.set_credentials(Protocol.AirPlay, creds["airplay"])
 
-    return await pyatv.connect(conf, loop)
+            return await pyatv.connect(conf, loop)
+        except Exception as exc:
+            last_exc = exc
+            log.warning("connect_atv attempt %d failed: %s", attempt + 1, exc)
+            await asyncio.sleep(0.5)
+
+    raise RuntimeError(f"Could not connect to Apple TV after retries: {last_exc}")
 
 
 async def ensure_awake(atv) -> bool:
