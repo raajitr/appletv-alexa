@@ -1,0 +1,30 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "en-GB": {
+          "summary": "Personal Apple TV controller bridge",
+          "examplePhrases": [
+            "Alexa, open apple box",
+            "Alexa, tell the apple box skill to open YouTube",
+            "Alexa, tell the apple box skill to play Wheels on the Bus"
+          ],
+          "name": "My TV",
+          "description": "Controls a local Apple TV via Raspberry Pi (pyatv + YouTube Lounge + JustWatch)."
+        }
+      },
+      "isAvailableWorldwide": false,
+      "testingInstructions": "Private personal development skill.",
+      "category": "SMART_HOME"
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "https://YOUR_TAILSCALE_DOMAIN/alexa",
+          "sslCertificateType": "Wildcard"
+        }
+      }
+    },
+    "manifestVersion": "1.0"
+  }
+}

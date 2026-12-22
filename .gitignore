@@ -1,0 +1,23 @@
+# Python environment & bytecode
+.venv/
+__pycache__/
+*.pyc
+
+# Device credentials, tokens, and personal configs (NEVER commit)
+atv_config.json
+yt_lounge.json
+skill_config.json
+installed_apps.json
+favorites.json
+lgtv_config.json
+lgtv_key.sqlite
+
+# Local ASK CLI state
+.ask/
+
+# Temporary / OS junk
+copy_key.ps1
+flash_pi.sh
+update_bootfs.sh
+.DS_Store
+Thumbs.db

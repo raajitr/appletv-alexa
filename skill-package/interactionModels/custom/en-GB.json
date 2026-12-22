@@ -1,0 +1,154 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "apple box",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.PauseIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.ResumeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NextIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.PreviousIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "TurnOnIntent",
+          "slots": [],
+          "samples": [
+            "turn on",
+            "turn on tv",
+            "turn on the tv",
+            "turn on apple tv",
+            "wake up",
+            "switch on"
+          ]
+        },
+        {
+          "name": "TurnOffIntent",
+          "slots": [],
+          "samples": [
+            "turn off",
+            "turn off tv",
+            "turn off the tv",
+            "turn off apple tv",
+            "sleep",
+            "go to sleep",
+            "switch off"
+          ]
+        },
+        {
+          "name": "LaunchAppIntent",
+          "slots": [
+            {
+              "name": "app",
+              "type": "APP_NAME"
+            }
+          ],
+          "samples": [
+            "open {app}",
+            "launch {app}",
+            "start {app}",
+            "turn on {app}",
+            "switch to {app}",
+            "open {app} on tv",
+            "turn on {app} on tv"
+          ]
+        },
+        {
+          "name": "PlayMediaIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "play {query}",
+            "watch {query}",
+            "put on {query}",
+            "search {query}"
+          ]
+        },
+        {
+          "name": "ControlIntent",
+          "slots": [
+            {
+              "name": "command",
+              "type": "TV_COMMAND"
+            }
+          ],
+          "samples": [
+            "{command}",
+            "go {command}",
+            "press {command}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "APP_NAME",
+          "values": [
+            { "name": { "value": "YouTube", "synonyms": ["you tube"] } },
+            { "name": { "value": "Netflix" } },
+            { "name": { "value": "Prime Video", "synonyms": ["prime", "amazon prime", "amazon"] } },
+            { "name": { "value": "Disney Plus", "synonyms": ["disney"] } },
+            { "name": { "value": "HBO Max", "synonyms": ["hbo", "max"] } },
+            { "name": { "value": "JioHotstar", "synonyms": ["hotstar", "jio hotstar"] } },
+            { "name": { "value": "JioCinema", "synonyms": ["jio cinema"] } },
+            { "name": { "value": "Plex" } },
+            { "name": { "value": "ITVX", "synonyms": ["itv"] } },
+            { "name": { "value": "Crunchyroll", "synonyms": ["crunchy roll"] } },
+            { "name": { "value": "Sony LIV", "synonyms": ["sony liv"] } },
+            { "name": { "value": "Zee 5", "synonyms": ["zee five"] } },
+            { "name": { "value": "Apple TV", "synonyms": ["tv"] } },
+            { "name": { "value": "Twitch" } },
+            { "name": { "value": "MUBI" } },
+            { "name": { "value": "Infuse" } },
+            { "name": { "value": "VLC" } },
+            { "name": { "value": "Steam Link", "synonyms": ["steam"] } },
+            { "name": { "value": "Music", "synonyms": ["apple music"] } }
+          ]
+        },
+        {
+          "name": "TV_COMMAND",
+          "values": [
+            { "name": { "value": "pause" } },
+            { "name": { "value": "play" } },
+            { "name": { "value": "resume" } },
+            { "name": { "value": "stop" } },
+            { "name": { "value": "home" } },
+            { "name": { "value": "back", "synonyms": ["menu"] } },
+            { "name": { "value": "next", "synonyms": ["skip"] } },
+            { "name": { "value": "previous" } },
+            { "name": { "value": "volume up", "synonyms": ["louder"] } },
+            { "name": { "value": "volume down", "synonyms": ["quieter"] } }
+          ]
+        }
+      ]
+    }
+  }
+}
