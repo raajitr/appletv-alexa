@@ -155,22 +155,28 @@ async def connect_atv():
     return await pyatv.connect(conf, loop)
 
 
-async def ensure_awake(atv) -> None:
+async def ensure_awake(atv) -> bool:
+    """Wake Apple TV if asleep. Returns True if we just woke it from sleep."""
     try:
         state = atv.power.power_state
         if state != PowerState.On:
             log.info("Apple TV power state is %s -> turning on", state)
             await atv.power.turn_on()
-            await asyncio.sleep(1.5)
+            # Give TV HDMI-CEC handshake time to settle so apps (esp. YouTube) don't open with broken aspect ratio
+            await asyncio.sleep(5.0)
+            return True
         else:
             log.info("Apple TV is already on")
+            return False
     except Exception as exc:
-        log.warning("Power state check warning: %s — attempting turn_on", exc)
+        log.warning("Power state check warning: %s â€” attempting turn_on", exc)
         try:
             await atv.power.turn_on()
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(5.0)
+            return True
         except Exception as inner:
             log.warning("turn_on fallback failed: %s", inner)
+            return False
 
 
 async def search_youtube_id(query: str) -> Optional[tuple[str, str]]:
@@ -301,7 +307,7 @@ async def play_youtube_in_native_app(video_id: str, title: str, list_id: Optiona
     """Cast a video ID (and optional playlist ID) directly into the native Apple TV YouTube app."""
     auth_data = load_json(YT_LOUNGE_PATH, None)
     if not auth_data:
-        log.warning("yt_lounge.json not configured yet — cannot cast video %s to YouTube app", video_id)
+        log.warning("yt_lounge.json not configured yet â€” cannot cast video %s to YouTube app", video_id)
         return False
 
     async with YtLoungeApi("Alexa Apple TV") as api:
@@ -666,7 +672,7 @@ def get_slot(intent: dict[str, Any], name: str) -> str:
 
 def split_query_and_app(raw_query: str) -> tuple[str, str]:
     """Extract trailing 'on <app>' from a free-form SearchQuery if <app> is a known TV app."""
-    cleaned = raw_query.strip()
+    cleaned = re.sub(r"^(?:play|watch)\s+", "", raw_query.strip(), flags=re.IGNORECASE).strip()
     m = re.match(r"^(.*?)\s+(?:on|in)\s+([a-z0-9 +]+?)(?:\s+on\s+(?:my\s+)?tv)?$", cleaned, re.IGNORECASE)
     if m:
         candidate_query = m.group(1).strip()
@@ -742,6 +748,8 @@ async def alexa_webhook(request: Request):
                 display, bundle_id = resolve_app_name(spoken_app)
             if not bundle_id:
                 return alexa_speech(f"I couldn't find an app called {spoken_app} on your Apple TV.")
+            # Pre-wake Apple TV & TV HDMI handshake while the user answers the prompt!
+            asyncio.create_task(run_atv_action("turn_on"))
             prompt = "Say play and the title."
             return alexa_speech(
                 prompt,
@@ -774,6 +782,8 @@ async def alexa_webhook(request: Request):
         target_label = chosen_app if chosen_app else "YouTube"
 
         if not query or query.lower() in PLACEHOLDER_QUERIES:
+            # Pre-wake Apple TV & TV HDMI handshake while the user answers the prompt!
+            asyncio.create_task(run_atv_action("turn_on"))
             prompt = "Which video?" if target_label == "YouTube" else "Which show?"
             return alexa_speech(
                 prompt,
@@ -857,3 +867,4 @@ async def alexa_webhook(request: Request):
         return alexa_speech("Okay.")
 
     return alexa_speech("Sorry, I don't know how to do that yet.")
+
